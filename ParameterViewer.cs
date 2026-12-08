@@ -10,6 +10,8 @@ namespace Genesis {
  public sealed class ParameterSnapshot {
   public int Index {get;set;}
   public string Name {get;set;}
+  public string Designation {get;set;}
+  public string DisplayValue {get;set;}
   public string Value {get;set;}
   public string UnitType {get;set;}
   public string Modifiable {get;set;}
@@ -20,16 +22,16 @@ namespace Genesis {
   readonly DataGridView grid=new DataGridView{Dock=DockStyle.Fill,ReadOnly=true,AllowUserToAddRows=false,AllowUserToDeleteRows=false,AutoSizeColumnsMode=DataGridViewAutoSizeColumnsMode.Fill};
   readonly Label status=new Label{AutoSize=true,Text="Prêt"};
   readonly Button start=new Button{Text="Lire",AutoSize=true},stop=new Button{Text="Arrêter",AutoSize=true,Enabled=false};
-  readonly NumericUpDown limit=new NumericUpDown{Minimum=1,Maximum=10000,Value=20,Width=85};
+  readonly NumericUpDown limit=new NumericUpDown{Minimum=1,Maximum=10000,Value=10000,Width=85};
   readonly Timer timer=new Timer{Interval=250};
   Process worker;string directory,path;int seen;DateTime lastProgress;readonly JavaScriptSerializer json=new JavaScriptSerializer();
   public ParameterViewer(string progId,bool activation,string document,Action<string> log){
    this.progId=progId;this.activation=activation;this.document=document;this.log=log;
    Text="Paramètres du document — "+document;Width=1100;Height=650;StartPosition=FormStartPosition.CenterParent;
-   foreach(var title in new[]{"N°","Nom","Valeur API brute","Type unité API","Modifiable","Diagnostic"})grid.Columns.Add("C"+grid.Columns.Count,title);
+   foreach(var title in new[]{"N°","Identifiant / nom","Désignation","Valeur affichée","Valeur brute","Type unité","Modifiable","Diagnostic"})grid.Columns.Add("C"+grid.Columns.Count,title);
    var bar=new FlowLayoutPanel{Dock=DockStyle.Top,AutoSize=true,Padding=new Padding(8)};
    bar.Controls.Add(new Label{Text="Nombre maximum :",AutoSize=true});bar.Controls.Add(limit);bar.Controls.Add(start);bar.Controls.Add(stop);bar.Controls.Add(status);
-   var note=new Label{Dock=DockStyle.Bottom,Height=34,Text="Lecture seule. Valeurs et codes d'unité bruts API. Les paramètres pilotes par composant restent à identifier.",Padding=new Padding(8)};
+   var note=new Label{Dock=DockStyle.Bottom,Height=34,Text="Lecture seule. Longueurs converties en mm ; autres unités brutes API. Les paramètres pilotes par composant restent à identifier.",Padding=new Padding(8)};
    Controls.Add(grid);Controls.Add(bar);Controls.Add(note);
    start.Click+=(s,e)=>BeginRead();stop.Click+=(s,e)=>EndRead("Lecture interrompue.");timer.Tick+=(s,e)=>Poll();Shown+=(s,e)=>BeginRead();FormClosing+=(s,e)=>EndRead("Fermeture de la lecture.");
   }
@@ -51,7 +53,7 @@ namespace Genesis {
       if(line.StartsWith("#")){status.Text=line.Substring(1);log(status.Text);}
       else{
        ParameterSnapshot row;try{row=json.Deserialize<ParameterSnapshot>(line);}catch(ArgumentException){break;}catch(InvalidOperationException){break;}
-       grid.Rows.Add(row.Index,row.Name,row.Value,row.UnitType,row.Modifiable,row.Error);status.Text=grid.Rows.Count+" ligne(s) reçue(s)";
+       grid.Rows.Add(row.Index,row.Name,row.Designation,row.DisplayValue,row.Value,row.UnitType,row.Modifiable,row.Error);status.Text=grid.Rows.Count+" ligne(s) reçue(s)";
       }
       seen++;lastProgress=DateTime.UtcNow;
      }
@@ -82,9 +84,11 @@ namespace Genesis {
        try{
         item=session.GetItem(i);
         row.Name=Read(item,"IElement","NameOrIdentifier",errors);
+        row.Designation=Read(item,"IElement","Designation",errors);
         row.Value=Read(item,"IParameter","Value",errors);
         row.UnitType=Read(item,"IParameter","UnitType",errors);
         row.Modifiable=Read(item,"IParameter","Modifiable",errors);
+        double number;row.DisplayValue=row.UnitType=="2"&&double.TryParse(row.Value,NumberStyles.Float,CultureInfo.InvariantCulture,out number)?(number*1000).ToString("G12",CultureInfo.CurrentCulture)+" mm":row.Value;
        }catch(Exception ex){errors.Add(ex.Message);}
        finally{if(item!=null&&Marshal.IsComObject(item))Marshal.ReleaseComObject(item);}
        row.Error=string.Join(" | ",errors);write(serializer.Serialize(row));

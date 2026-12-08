@@ -20,3 +20,5 @@ V0.2.5 : diagnostic d'un seul paramètre dans un processus STA indépendant, jou
 V0.2.6 : le diagnostic isolé respecte l'autorisation d'activation COM choisie dans Genesis et vérifie le document actif avant toute lecture. L'activation peut ouvrir une nouvelle instance si le serveur COM le décide ; aucun document n'est modifié ni fermé.
 
 V0.2.7 : fenêtre de lecture progressive, 20 paramètres par défaut (limite réglable), processus isolé, arrêt manuel et délai d'inactivité de 30 secondes. Mise en cache des IID et DISPID dans chaque processus. Valeurs API brutes, aucune écriture.
+
+V0.2.8 : désignation des paramètres, conversion des longueurs en mm, lecture jusqu'à 10000 lignes par défaut. Diagnostic isolé expérimental GetConstituents sur les composants, sans présumer que les pilotes y figurent. Aucune écriture.

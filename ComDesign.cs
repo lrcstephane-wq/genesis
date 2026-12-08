@@ -17,7 +17,7 @@ namespace Genesis {
   static readonly System.Collections.Generic.Dictionary<string,Guid> InterfaceIds=new System.Collections.Generic.Dictionary<string,Guid>(StringComparer.OrdinalIgnoreCase);
   static readonly System.Collections.Generic.Dictionary<string,int> MemberIds=new System.Collections.Generic.Dictionary<string,int>(StringComparer.OrdinalIgnoreCase);
   internal static object GetParameters(object doc) => Get(doc,"IDocumentDesign","Parameters");
-  internal static object Get(object doc,string interfaceName,string member) {
+  internal static object Get(object doc,string interfaceName,string member,ushort flags=2) {
    Guid iid;
    if(!InterfaceIds.TryGetValue(interfaceName,out iid)) {
    var dispatch=(DispatchInfo)doc;
@@ -53,7 +53,7 @@ namespace Genesis {
     IntPtr variant=Marshal.AllocCoTaskMem(32);
     try {
      for(int j=0;j<32;j++)Marshal.WriteByte(variant,j,0);
-     int hr=invoke(ptr,ids[0],ref nil,0,2,ref args,variant,ref result,out argError);
+     int hr=invoke(ptr,ids[0],ref nil,0,flags,ref args,variant,ref result,out argError);
      if(hr<0)throw new COMException(interfaceName+"."+member+": "+result.bstrDescription,hr);
      var value=Marshal.GetObjectForNativeVariant(variant);
      if(value==null)throw new InvalidOperationException(interfaceName+"."+member+" : résultat null.");
