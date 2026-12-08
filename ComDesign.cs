@@ -2,6 +2,11 @@ using System;
 using System.Runtime.InteropServices;
 using System.Runtime.InteropServices.ComTypes;
 using System.Reflection;
+using DISPPARAMS = System.Runtime.InteropServices.ComTypes.DISPPARAMS;
+using EXCEPINFO = System.Runtime.InteropServices.ComTypes.EXCEPINFO;
+using TYPEATTR = System.Runtime.InteropServices.ComTypes.TYPEATTR;
+using ITypeInfo = System.Runtime.InteropServices.ComTypes.ITypeInfo;
+using ITypeLib = System.Runtime.InteropServices.ComTypes.ITypeLib;
 namespace Genesis {
  internal static class ComDesign {
   [ComImport, Guid("00020400-0000-0000-C000-000000000046"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
