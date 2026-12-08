@@ -3,7 +3,7 @@ using System.Drawing;
 using System.Windows.Forms;
 namespace Genesis {
  static class Program {
-  [STAThread] static void Main(string[] args) { Application.EnableVisualStyles(); Application.SetCompatibleTextRenderingDefault(false); if(args.Length>0 && args[0]=="--apply-update") { Updater.Apply(args); return; } if(args.Length>0 && args[0]=="--parameter-probe"){ParameterProbe.Run(args);return;} if(args.Length>0 && args[0]=="--parameter-list"){ParameterViewer.Run(args);return;} if(args.Length>0 && args[0]=="--constituents"){ConstituentProbe.Run(args);return;} if(args.Length>0 && args[0]=="--parameter-write"){ParameterWriter.Run(args);return;} if(args.Length>0 && args[0]=="--pick"){SelectionProbe.Run(args);return;} Application.Run(new MainForm()); }
+  [STAThread] static void Main(string[] args) { Application.EnableVisualStyles(); Application.SetCompatibleTextRenderingDefault(false); if(args.Length>0 && args[0]=="--apply-update") { Updater.Apply(args); return; } if(args.Length>0 && args[0]=="--parameter-probe"){ParameterProbe.Run(args);return;} if(args.Length>0 && args[0]=="--parameter-list"){ParameterViewer.Run(args);return;} if(args.Length>0 && args[0]=="--constituents"){ConstituentProbe.Run(args);return;} if(args.Length>0 && args[0]=="--parameter-write"){ParameterWriter.Run(args);return;} if(args.Length>0 && args[0]=="--pick"){SelectionProbe.Run(args);return;} if(args.Length>0 && args[0]=="--create-point"){PointCommand.Run(args);return;} Application.Run(new MainForm()); }
  }
  sealed class MainForm : Form {
   readonly TopSolidConnector api = new TopSolidConnector();
@@ -27,6 +27,8 @@ namespace Genesis {
     finally{if(!IsDisposed)top.Enabled=true;}
    };
    Add(top,"Composants",api.ComponentInventory);
+   var createPoint=new Button{Text="Créer un point",AutoSize=true};top.Controls.Add(createPoint);
+   createPoint.Click+=async(s,e)=>{if(!api.Connected){Write("Connectez TopSolid d’abord.");return;}top.Enabled=false;try{await PointCommand.Start(this,api,progId.Text.Trim(),activate.Checked,Write);}catch(Exception ex){Write(ex.ToString());}finally{if(!IsDisposed)top.Enabled=true;}};
    foreach(string kind in new[]{"Element","Parameter"}){
     string mode=kind;
     var pick=new Button{Text=mode=="Element"?"Désigner un élément":"Désigner un paramètre",AutoSize=true};top.Controls.Add(pick);
