@@ -3,7 +3,7 @@ using System.Drawing;
 using System.Windows.Forms;
 namespace Genesis {
  static class Program {
-  [STAThread] static void Main() { Application.EnableVisualStyles(); Application.SetCompatibleTextRenderingDefault(false); Application.Run(new MainForm()); }
+  [STAThread] static void Main(string[] args) { Application.EnableVisualStyles(); Application.SetCompatibleTextRenderingDefault(false); if(args.Length>0 && args[0]=="--apply-update") { Updater.Apply(args); return; } Application.Run(new MainForm()); }
  }
  sealed class MainForm : Form {
   readonly TopSolidConnector api = new TopSolidConnector();

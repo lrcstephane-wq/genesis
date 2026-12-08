@@ -6,3 +6,5 @@ Télécharger Genesis.zip depuis Releases, extraire dans un dossier utilisateur 
 
 
 V0.2 : exploration des paramètres numériques, valeurs et unités, modification des paramètres basiques de longueur ou sans dimension après confirmation, recalcul manuel. Tester sur une copie de fichier TOP. Aucune sauvegarde automatique.
+
+V0.2.1 : mise à jour autonome sans PowerShell, journal des étapes et messages d'erreur. Installation manuelle de cette version si l'ancien updater échoue.
