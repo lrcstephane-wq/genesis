@@ -42,8 +42,8 @@ namespace Genesis {
     asks=app.Asks;dynamic a=asks;
     string old=Convert.ToString(a.Question);
     try{
-     if(mode=="Parameter"){a.Question="Genesis : désignez un paramètre (ou annulez)";log("En attente dans TopSolid : paramètre");dynamic result=null;var answer=a.AskParameter(out result);chosen=result;log("Réponse API : "+answer);}
-     else if(mode=="Element"){a.Question="Genesis : désignez un élément (ou annulez)";log("En attente dans TopSolid : élément");dynamic result=null;var answer=a.AskElement(out result);chosen=result;log("Réponse API : "+answer);}
+     if(mode=="Parameter"){a.Question="Genesis : désignez un paramètre (ou annulez)";log("En attente dans TopSolid : paramètre");var answer=ComDesign.Ask(asks,"AskParameter",out chosen);log("Réponse API : "+answer);}
+     else if(mode=="Element"){a.Question="Genesis : désignez un élément (ou annulez)";log("En attente dans TopSolid : élément");var answer=ComDesign.Ask(asks,"AskElement",out chosen);log("Réponse API : "+answer);}
      else throw new ArgumentException("Mode inconnu.");
     }finally{try{a.Question=old;}catch{}}
     if(chosen==null){log("Aucun objet retourné.");return;}
