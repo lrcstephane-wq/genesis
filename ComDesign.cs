@@ -17,7 +17,7 @@ namespace Genesis {
   static readonly System.Collections.Generic.Dictionary<string,Guid> InterfaceIds=new System.Collections.Generic.Dictionary<string,Guid>(StringComparer.OrdinalIgnoreCase);
   static readonly System.Collections.Generic.Dictionary<string,int> MemberIds=new System.Collections.Generic.Dictionary<string,int>(StringComparer.OrdinalIgnoreCase);
   internal static object GetParameters(object doc) => Get(doc,"IDocumentDesign","Parameters");
-  internal static object Get(object doc,string interfaceName,string member,ushort flags=2,double? put=null) {
+  internal static object Get(object doc,string interfaceName,string member,ushort flags=2,object put=null) {
    Guid iid;
    if(!InterfaceIds.TryGetValue(interfaceName,out iid)) {
    var dispatch=(DispatchInfo)doc;
@@ -54,11 +54,11 @@ namespace Genesis {
     for(int j=0;j<32;j++)Marshal.WriteByte(variant,j,0);
    IntPtr input=IntPtr.Zero,named=IntPtr.Zero;
    try {
-     if(put.HasValue){input=Marshal.AllocCoTaskMem(32);for(int j=0;j<32;j++)Marshal.WriteByte(input,j,0);Marshal.GetNativeVariantForObject(put.Value,input);named=Marshal.AllocCoTaskMem(4);Marshal.WriteInt32(named,-3);args.rgvarg=input;args.rgdispidNamedArgs=named;args.cArgs=1;args.cNamedArgs=1;}
+     if(put!=null){input=Marshal.AllocCoTaskMem(32);for(int j=0;j<32;j++)Marshal.WriteByte(input,j,0);Marshal.GetNativeVariantForObject(put,input);named=Marshal.AllocCoTaskMem(4);Marshal.WriteInt32(named,-3);args.rgvarg=input;args.rgdispidNamedArgs=named;args.cArgs=1;args.cNamedArgs=1;}
      for(int j=0;j<32;j++)Marshal.WriteByte(variant,j,0);
      int hr=invoke(ptr,ids[0],ref nil,0,flags,ref args,variant,ref result,out argError);
      if(hr<0)throw new COMException(interfaceName+"."+member+": "+result.bstrDescription,hr);
-     if(put.HasValue)return null;
+     if(put!=null)return null;
      var value=Marshal.GetObjectForNativeVariant(variant);
      if(value==null)throw new InvalidOperationException(interfaceName+"."+member+" : résultat null.");
      return value;
