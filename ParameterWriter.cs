@@ -25,7 +25,7 @@ namespace Genesis {
      log("Connexion COM...");api.Connect(args[1],args[3]=="1");
      if(!string.Equals(api.ActiveDocument(),args[4],StringComparison.OrdinalIgnoreCase))throw new InvalidOperationException("Document actif différent.");
      using(var session=api.OpenParameters()){
-      if(!string.Equals(session.DocumentName,args[4],StringComparison.OrdinalIgnoreCase)||session.LengthUnit!=r.LengthUnit||r.Index<1||r.Index>session.Count)throw new InvalidOperationException("Document, unités ou index modifiés.");
+      if(!string.Equals(session.DocumentName,args[4],StringComparison.OrdinalIgnoreCase)||(r.UnitType=="2"&&session.LengthUnit!=r.LengthUnit)||r.Index<1||r.Index>session.Count)throw new InvalidOperationException("Document, unités ou index modifiés.");
       object item=session.GetItem(r.Index);
       try{
        log("Vérification de "+r.Name+"...");

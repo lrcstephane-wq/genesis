@@ -24,3 +24,5 @@ V0.2.7 : fenêtre de lecture progressive, 20 paramètres par défaut (limite ré
 V0.2.8 : désignation des paramètres, conversion des longueurs en mm, lecture jusqu'à 10000 lignes par défaut. Diagnostic isolé expérimental GetConstituents sur les composants, sans présumer que les pilotes y figurent. Aucune écriture.
 
 V0.2.9 : modification nominale expérimentale via IParameter.NominalValue PROPERTYPUT, limitée aux paramètres numériques modifiables identifiés par @, hors séparateurs. Vérification du document, index, identité, valeur précédente et unités programme. Processus isolé, confirmation et relecture. Aucun enregistrement ni recalcul automatique. Tester sur une copie.
+
+V0.2.10 : accès direct à ProgramUnitLength via le dispatch par défaut du document, repli sur interface explicite puis unité inconnue. La lecture reste possible si cette propriété échoue ; aucune écriture de longueur sans unité vérifiée.

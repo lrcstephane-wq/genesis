@@ -105,7 +105,7 @@ namespace Genesis {
      if(!string.Equals(api.ActiveDocument(),args[4],StringComparison.OrdinalIgnoreCase))throw new InvalidOperationException("Document actif différent : lecture annulée.");
      using(var session=api.OpenParameters()){
       if(!string.Equals(session.DocumentName,args[4],StringComparison.OrdinalIgnoreCase))throw new InvalidOperationException("Document changé.");
-      string unit=session.LengthUnit;int count=session.Count;int max=Math.Min(count,int.Parse(args[5],CultureInfo.InvariantCulture));write("#"+count+" paramètres disponibles ; lecture des "+max+" premiers.");
+      string unit=session.LengthUnit;write("#Unité programme du document : "+(string.IsNullOrEmpty(unit)?"non vérifiée — écriture des longueurs désactivée":unit));int count=session.Count;int max=Math.Min(count,int.Parse(args[5],CultureInfo.InvariantCulture));write("#"+count+" paramètres disponibles ; lecture des "+max+" premiers.");
       for(int i=1;i<=max;i++){
        write("#Lecture "+i+"/"+max);
        var row=new ParameterSnapshot{Index=i,LengthUnit=unit};var errors=new List<string>();object item=null;
@@ -115,9 +115,9 @@ namespace Genesis {
         row.Designation=Read(item,"IElement","Designation",errors);
         row.Value=Read(item,"IParameter","Value",errors);
         row.UnitType=Read(item,"IParameter","UnitType",errors);
-        if(row.UnitType=="0"||row.UnitType=="2")row.Nominal=Read(item,"IParameter","NominalValue",errors);
+        if(row.UnitType=="0"||row.UnitType=="2"){var nominalErrors=new List<string>();row.Nominal=Read(item,"IParameter","NominalValue",nominalErrors);if(nominalErrors.Count>0)errors.Add("Écriture indisponible : "+string.Join(" | ",nominalErrors));}
         row.Modifiable=Read(item,"IParameter","Modifiable",errors);
-        double number;row.DisplayValue=row.UnitType=="2"&&unit=="m"&&double.TryParse(row.Value,NumberStyles.Float,CultureInfo.InvariantCulture,out number)?(number*1000).ToString("G12",CultureInfo.CurrentCulture)+" mm":row.UnitType=="2"?row.Value+" "+unit:row.Value;
+        double number;row.DisplayValue=row.UnitType=="2"&&unit=="m"&&double.TryParse(row.Value,NumberStyles.Float,CultureInfo.InvariantCulture,out number)?(number*1000).ToString("G12",CultureInfo.CurrentCulture)+" mm":row.UnitType=="2"?row.Value+" "+(string.IsNullOrEmpty(unit)?"(unité non vérifiée)":unit):row.Value;
        }catch(Exception ex){errors.Add(ex.Message);}
        finally{if(item!=null&&Marshal.IsComObject(item))Marshal.ReleaseComObject(item);}
        row.Error=string.Join(" | ",errors);write(serializer.Serialize(row));

@@ -52,7 +52,12 @@ namespace Genesis {
    r.Error=string.Join(" | ",errors);
    return r;
   }
-  public string LengthUnit => Convert.ToString(ComDesign.Get(doc,"IDocument","ProgramUnitLength"));
+  public string LengthUnit {
+   get {
+    try {return Convert.ToString(((dynamic)doc).ProgramUnitLength).Trim().ToLowerInvariant();}
+    catch {try{return Convert.ToString(ComDesign.Get(doc,"IDocument","ProgramUnitLength")).Trim().ToLowerInvariant();}catch{return "";}}
+   }
+  }
   public int Count => Convert.ToInt32(((dynamic)parameters).Count);
   public object GetItem(int index) => ((dynamic)parameters).Item(index);
   public List<ParameterRow> ReadAll() {
