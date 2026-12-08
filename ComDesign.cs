@@ -14,12 +14,16 @@ namespace Genesis {
    [PreserveSig] int GetTypeInfoCount(out uint count);
    [PreserveSig] int GetTypeInfo(uint index,uint lcid,out ITypeInfo info);
   }
+  static readonly System.Collections.Generic.Dictionary<string,Guid> InterfaceIds=new System.Collections.Generic.Dictionary<string,Guid>(StringComparer.OrdinalIgnoreCase);
+  static readonly System.Collections.Generic.Dictionary<string,int> MemberIds=new System.Collections.Generic.Dictionary<string,int>(StringComparer.OrdinalIgnoreCase);
   internal static object GetParameters(object doc) => Get(doc,"IDocumentDesign","Parameters");
   internal static object Get(object doc,string interfaceName,string member) {
+   Guid iid;
+   if(!InterfaceIds.TryGetValue(interfaceName,out iid)) {
    var dispatch=(DispatchInfo)doc;
    ITypeInfo info; Marshal.ThrowExceptionForHR(dispatch.GetTypeInfo(0,0,out info));
    ITypeLib lib; int index; info.GetContainingTypeLib(out lib,out index);
-   ITypeInfo design=null; Guid iid=Guid.Empty;
+   ITypeInfo design=null; iid=Guid.Empty;
    for(int i=0;i<lib.GetTypeInfoCount();i++){
     string name, description, help; int context;
     lib.GetDocumentation(i,out name,out description,out context,out help);
@@ -29,14 +33,19 @@ namespace Genesis {
     break;
    }
    if(design==null)throw new InvalidOperationException(interfaceName+" absent de la bibliothèque COM.");
+   InterfaceIds[interfaceName]=iid;
+   }
    IntPtr unknown=Marshal.GetIUnknownForObject(doc), ptr=IntPtr.Zero;
    try {
     Marshal.ThrowExceptionForHR(Marshal.QueryInterface(unknown,ref iid,out ptr));
-    int[] ids=new int[1];
+    int[] ids=new int[1]; string key=iid.ToString()+":"+member;
+    if(!MemberIds.TryGetValue(key,out ids[0])) {
     var names=(GetDispatchNames)Marshal.GetDelegateForFunctionPointer(Marshal.ReadIntPtr(Marshal.ReadIntPtr(ptr),5*IntPtr.Size),typeof(GetDispatchNames));
     Guid empty=Guid.Empty;
     int lookup=names(ptr,ref empty,new[]{member},1,0,ids);
     if(lookup<0)throw new COMException(interfaceName+"."+member+" GetIDsOfNames, IID="+iid,lookup);
+    MemberIds[key]=ids[0];
+    }
     // Invoke on the specific interface pointer rather than the default RCW dispatch.
     var table=Marshal.ReadIntPtr(ptr);
     var invoke=(InvokeDispatch)Marshal.GetDelegateForFunctionPointer(Marshal.ReadIntPtr(table,6*IntPtr.Size),typeof(InvokeDispatch));
