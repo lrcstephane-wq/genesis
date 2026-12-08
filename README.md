@@ -10,3 +10,5 @@ V0.2 : exploration des paramètres numériques, valeurs et unités, modification
 V0.2.1 : mise à jour autonome sans PowerShell, journal des étapes et messages d'erreur. Installation manuelle de cette version si l'ancien updater échoue.
 
 V0.2.2 : accès explicite à IDocumentDesign via QueryInterface et IDispatch, IID découvert dans la bibliothèque COM locale. À valider en situation réelle.
+
+V0.2.3 : résolution de Parameters directement sur IDispatch de IDocumentDesign plutôt que sur ITypeInfo ; diagnostic HRESULT explicite.

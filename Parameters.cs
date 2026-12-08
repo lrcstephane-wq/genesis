@@ -34,7 +34,7 @@ namespace Genesis {
   public ParameterSession(object document) {
    doc=document; DocumentName=Convert.ToString(((dynamic)doc).FullName);
    try { parameters=ComDesign.GetParameters(doc); }
-   catch(Exception ex) { throw new InvalidOperationException("Impossible d'accéder à IDocumentDesign.Parameters. Ouvrez un fichier .top. L'interface COM IDocumentDesign peut nécessiter un accès spécifique.",ex); }
+   catch(Exception ex) { throw new InvalidOperationException("Impossible d'accéder à IDocumentDesign.Parameters. Ouvrez un fichier .top. L'interface COM IDocumentDesign : "+ex.Message+" (HRESULT 0x"+ex.HResult.ToString("X8")+")",ex); }
   }
   static void Release(object obj) { if(obj!=null && Marshal.IsComObject(obj))Marshal.ReleaseComObject(obj); }
   ParameterRow Read(int index, dynamic p) {

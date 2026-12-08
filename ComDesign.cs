@@ -31,7 +31,11 @@ namespace Genesis {
    IntPtr unknown=Marshal.GetIUnknownForObject(doc), ptr=IntPtr.Zero;
    try {
     Marshal.ThrowExceptionForHR(Marshal.QueryInterface(unknown,ref iid,out ptr));
-    int[] ids=new int[1];design.GetIDsOfNames(new[]{"Parameters"},1,ids);
+    int[] ids=new int[1];
+    var names=(GetDispatchNames)Marshal.GetDelegateForFunctionPointer(Marshal.ReadIntPtr(Marshal.ReadIntPtr(ptr),5*IntPtr.Size),typeof(GetDispatchNames));
+    Guid empty=Guid.Empty;
+    int lookup=names(ptr,ref empty,new[]{"Parameters"},1,0,ids);
+    if(lookup<0)throw new COMException("IDocumentDesign IDispatch.GetIDsOfNames(Parameters), IID="+iid,lookup);
     // Invoke on the specific interface pointer rather than the default RCW dispatch.
     var table=Marshal.ReadIntPtr(ptr);
     var invoke=(InvokeDispatch)Marshal.GetDelegateForFunctionPointer(Marshal.ReadIntPtr(table,6*IntPtr.Size),typeof(InvokeDispatch));
@@ -47,6 +51,8 @@ namespace Genesis {
     }finally{VariantClear(variant);Marshal.FreeCoTaskMem(variant);}
    }finally{if(ptr!=IntPtr.Zero)Marshal.Release(ptr);Marshal.Release(unknown);}
   }
+  [UnmanagedFunctionPointer(CallingConvention.StdCall)]
+  delegate int GetDispatchNames(IntPtr self,ref Guid iid,[MarshalAs(UnmanagedType.LPArray,ArraySubType=UnmanagedType.LPWStr,SizeParamIndex=3)] string[] names,uint count,uint lcid,[Out,MarshalAs(UnmanagedType.LPArray,SizeParamIndex=3)] int[] ids);
   [UnmanagedFunctionPointer(CallingConvention.StdCall)]
   delegate int InvokeDispatch(IntPtr self,int dispid,ref Guid iid,uint lcid,ushort flags,ref DISPPARAMS args,IntPtr result,ref EXCEPINFO ex,out uint argError);
   [DllImport("oleaut32.dll")] static extern int VariantClear(IntPtr variant);
