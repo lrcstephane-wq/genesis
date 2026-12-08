@@ -28,3 +28,5 @@ V0.2.9 : modification nominale expérimentale via IParameter.NominalValue PROPER
 V0.2.10 : accès direct à ProgramUnitLength via le dispatch par défaut du document, repli sur interface explicite puis unité inconnue. La lecture reste possible si cette propriété échoue ; aucune écriture de longueur sans unité vérifiée.
 
 V0.3.0 : sélection interactive via IApplication.Asks / IAsks.AskElement et AskParameter (arguments OUT). Diagnostic dans processus STA séparé, annuler dans TopSolid avant de fermer. Aucun changement de modèle. Le marshaling OUT dynamique reste à tester sur V6.22.
+
+V0.4.1 : diagnostic des points, coordonnées API, niveau, couche, Blanked et Visible ; démasquage ciblé ; nom facultatif et Synchronize après création. Visible est en lecture seule. Les couches et niveaux ne sont pas modifiés.
