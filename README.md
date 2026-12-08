@@ -22,3 +22,5 @@ V0.2.6 : le diagnostic isolé respecte l'autorisation d'activation COM choisie d
 V0.2.7 : fenêtre de lecture progressive, 20 paramètres par défaut (limite réglable), processus isolé, arrêt manuel et délai d'inactivité de 30 secondes. Mise en cache des IID et DISPID dans chaque processus. Valeurs API brutes, aucune écriture.
 
 V0.2.8 : désignation des paramètres, conversion des longueurs en mm, lecture jusqu'à 10000 lignes par défaut. Diagnostic isolé expérimental GetConstituents sur les composants, sans présumer que les pilotes y figurent. Aucune écriture.
+
+V0.2.9 : modification nominale expérimentale via IParameter.NominalValue PROPERTYPUT, limitée aux paramètres numériques modifiables identifiés par @, hors séparateurs. Vérification du document, index, identité, valeur précédente et unités programme. Processus isolé, confirmation et relecture. Aucun enregistrement ni recalcul automatique. Tester sur une copie.

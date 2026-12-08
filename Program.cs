@@ -3,7 +3,7 @@ using System.Drawing;
 using System.Windows.Forms;
 namespace Genesis {
  static class Program {
-  [STAThread] static void Main(string[] args) { Application.EnableVisualStyles(); Application.SetCompatibleTextRenderingDefault(false); if(args.Length>0 && args[0]=="--apply-update") { Updater.Apply(args); return; } if(args.Length>0 && args[0]=="--parameter-probe"){ParameterProbe.Run(args);return;} if(args.Length>0 && args[0]=="--parameter-list"){ParameterViewer.Run(args);return;} if(args.Length>0 && args[0]=="--constituents"){ConstituentProbe.Run(args);return;} Application.Run(new MainForm()); }
+  [STAThread] static void Main(string[] args) { Application.EnableVisualStyles(); Application.SetCompatibleTextRenderingDefault(false); if(args.Length>0 && args[0]=="--apply-update") { Updater.Apply(args); return; } if(args.Length>0 && args[0]=="--parameter-probe"){ParameterProbe.Run(args);return;} if(args.Length>0 && args[0]=="--parameter-list"){ParameterViewer.Run(args);return;} if(args.Length>0 && args[0]=="--constituents"){ConstituentProbe.Run(args);return;} if(args.Length>0 && args[0]=="--parameter-write"){ParameterWriter.Run(args);return;} Application.Run(new MainForm()); }
  }
  sealed class MainForm : Form {
   readonly TopSolidConnector api = new TopSolidConnector();
