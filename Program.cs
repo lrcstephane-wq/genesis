@@ -18,6 +18,8 @@ namespace Genesis {
    Add(top,"Connexion",()=>api.Connect(progId.Text.Trim(),activate.Checked));
    Add(top,"Déconnexion",()=>{api.Disconnect();return "Déconnecté (TopSolid reste ouvert).";});
    Add(top,"Version",api.Version); Add(top,"Document actif",api.ActiveDocument); Add(top,"Documents",api.Documents);
+   Add(top,"Paramètres",()=>{using(var dialog=new ParameterForm(api,Write))dialog.ShowDialog(this);return "Exploration des paramètres terminée.";});
+   Add(top,"Recalculer",()=>{if(MessageBox.Show(this,"Recalculer le document actif dans TopSolid ?","Recalcul",MessageBoxButtons.YesNo,MessageBoxIcon.Question)!=DialogResult.Yes)return "Annulé.";return api.RegenerateActive();});
    var update=new Button { Text="Rechercher les mises à jour", AutoSize=true }; top.Controls.Add(update);
    update.Click+=async(s,e)=>{update.Enabled=false;try { await Updater.Check(this,Write); } catch(Exception ex){Write(ex.ToString());} finally{update.Enabled=true;}};
    top.Controls.Add(status); Controls.Add(log); Controls.Add(top); FormClosed+=(s,e)=>api.Dispose();

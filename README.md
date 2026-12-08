@@ -3,3 +3,6 @@
 C# / WinForms / .NET Framework 4.8. Pilotage COM externe de TopSolid Wood V6.22.
 
 Télécharger Genesis.zip depuis Releases, extraire dans un dossier utilisateur accessible en écriture, lancer Genesis.exe. Ouvrir TopSolid avant de connecter. Le ProgID est configurable; le démarrage COM est optionnel. La connexion réelle et le choix x86 sont à valider sur V6.22. Les commandes sont en lecture seule. Incrémenter Version dans Genesis.csproj pour chaque release.
+
+
+V0.2 : exploration des paramètres numériques, valeurs et unités, modification des paramètres basiques de longueur ou sans dimension après confirmation, recalcul manuel. Tester sur une copie de fichier TOP. Aucune sauvegarde automatique.

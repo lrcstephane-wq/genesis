@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 namespace Genesis {
- public sealed class TopSolidConnector : IDisposable {
+ public sealed partial class TopSolidConnector : IDisposable {
   private dynamic app;
   public bool Connected => app != null;
   public string Connect(string progId, bool allowActivation) {
