@@ -1,7 +1,5 @@
 # Idéo Genesis
 
-Laboratoire C# de pilotage externe de TopSolid Wood V6.22.
+C# / WinForms / .NET Framework 4.8. Pilotage COM externe de TopSolid Wood V6.22.
 
-V0.1 : connexion COM, version, document actif, inventaire des documents et journal. Aucune modification des documents.
-
-Windows, .NET Framework 4.8, Visual Studio avec charge de travail Desktop .NET. Les binaires seront distribués via GitHub Releases. La connexion COM reste à valider sur une installation réelle.
+Télécharger Genesis.zip depuis Releases, extraire dans un dossier utilisateur accessible en écriture, lancer Genesis.exe. Ouvrir TopSolid avant de connecter. Le ProgID est configurable; le démarrage COM est optionnel. La connexion réelle et le choix x86 sont à valider sur V6.22. Les commandes sont en lecture seule. Incrémenter Version dans Genesis.csproj pour chaque release.

@@ -1,0 +1,35 @@
+using System;
+using System.Drawing;
+using System.Windows.Forms;
+namespace Genesis {
+ static class Program {
+  [STAThread] static void Main() { Application.EnableVisualStyles(); Application.SetCompatibleTextRenderingDefault(false); Application.Run(new MainForm()); }
+ }
+ sealed class MainForm : Form {
+  readonly TopSolidConnector api = new TopSolidConnector();
+  readonly TextBox log = new TextBox { Multiline=true, ReadOnly=true, ScrollBars=ScrollBars.Both, Dock=DockStyle.Fill, Font=new Font("Consolas",10), WordWrap=false };
+  readonly TextBox progId = new TextBox { Text="TopSolid.Application", Width=220 };
+  readonly CheckBox activate = new CheckBox { Text="Autoriser le démarrage COM", AutoSize=true };
+  readonly Label status = new Label { Text="Déconnecté", AutoSize=true, Padding=new Padding(8) };
+  public MainForm() {
+   Text="Idéo Genesis "+typeof(Program).Assembly.GetName().Version.ToString(3); Width=1000; Height=650;
+   var top=new FlowLayoutPanel { Dock=DockStyle.Top, AutoSize=true, Padding=new Padding(10), WrapContents=true };
+   top.Controls.Add(new Label { Text="ProgID COM :", AutoSize=true, Padding=new Padding(0,6,0,0) }); top.Controls.Add(progId); top.Controls.Add(activate);
+   Add(top,"Connexion",()=>api.Connect(progId.Text.Trim(),activate.Checked));
+   Add(top,"Déconnexion",()=>{api.Disconnect();return "Déconnecté (TopSolid reste ouvert).";});
+   Add(top,"Version",api.Version); Add(top,"Document actif",api.ActiveDocument); Add(top,"Documents",api.Documents);
+   var update=new Button { Text="Rechercher les mises à jour", AutoSize=true }; top.Controls.Add(update);
+   update.Click+=async(s,e)=>{update.Enabled=false;try { await Updater.Check(this,Write); } catch(Exception ex){Write(ex.ToString());} finally{update.Enabled=true;}};
+   top.Controls.Add(status); Controls.Add(log); Controls.Add(top); FormClosed+=(s,e)=>api.Dispose();
+   Write("Genesis prêt. Cible : TopSolid V6.22. Architecture du processus : "+(Environment.Is64BitProcess?"64 bits":"32 bits"));
+  }
+  void Add(FlowLayoutPanel panel,string title,Func<string> fn) {
+   var b=new Button{Text=title,AutoSize=true}; panel.Controls.Add(b); b.Click+=(s,e)=>{
+    var watch=System.Diagnostics.Stopwatch.StartNew(); Write("> "+title);
+    try { Write(fn()); } catch(Exception ex){Write(ex.ToString());}
+    finally{status.Text=api.Connected?"Connecté":"Déconnecté"; Write($"Durée : {watch.ElapsedMilliseconds} ms");}
+   };
+  }
+  void Write(string text){log.AppendText($"[{DateTime.Now:HH:mm:ss}] {text}"+Environment.NewLine);}
+ }
+}
