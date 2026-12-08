@@ -26,3 +26,5 @@ V0.2.8 : désignation des paramètres, conversion des longueurs en mm, lecture j
 V0.2.9 : modification nominale expérimentale via IParameter.NominalValue PROPERTYPUT, limitée aux paramètres numériques modifiables identifiés par @, hors séparateurs. Vérification du document, index, identité, valeur précédente et unités programme. Processus isolé, confirmation et relecture. Aucun enregistrement ni recalcul automatique. Tester sur une copie.
 
 V0.2.10 : accès direct à ProgramUnitLength via le dispatch par défaut du document, repli sur interface explicite puis unité inconnue. La lecture reste possible si cette propriété échoue ; aucune écriture de longueur sans unité vérifiée.
+
+V0.3.0 : sélection interactive via IApplication.Asks / IAsks.AskElement et AskParameter (arguments OUT). Diagnostic dans processus STA séparé, annuler dans TopSolid avant de fermer. Aucun changement de modèle. Le marshaling OUT dynamique reste à tester sur V6.22.
