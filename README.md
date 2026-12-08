@@ -14,3 +14,5 @@ V0.2.2 : accès explicite à IDocumentDesign via QueryInterface et IDispatch, II
 V0.2.3 : résolution de Parameters directement sur IDispatch de IDocumentDesign plutôt que sur ITypeInfo ; diagnostic HRESULT explicite.
 
 V0.2.4 : lecture indépendante via IParameter/IElement et inventaire des composants insérés (code, variante, document source). Modification des paramètres temporairement désactivée pour validation. Le pilotage des paramètres par occurrence n'est pas encore implémenté.
+
+V0.2.5 : diagnostic d'un seul paramètre dans un processus STA indépendant, journal progressif et arrêt du processus de diagnostic après 30 s. La lecture exhaustive est désactivée. Le diagnostic utilise uniquement une instance COM déjà enregistrée dans la ROT.

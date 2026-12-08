@@ -3,7 +3,7 @@ using System.Drawing;
 using System.Windows.Forms;
 namespace Genesis {
  static class Program {
-  [STAThread] static void Main(string[] args) { Application.EnableVisualStyles(); Application.SetCompatibleTextRenderingDefault(false); if(args.Length>0 && args[0]=="--apply-update") { Updater.Apply(args); return; } Application.Run(new MainForm()); }
+  [STAThread] static void Main(string[] args) { Application.EnableVisualStyles(); Application.SetCompatibleTextRenderingDefault(false); if(args.Length>0 && args[0]=="--apply-update") { Updater.Apply(args); return; } if(args.Length>0 && args[0]=="--parameter-probe"){ParameterProbe.Run(args);return;} Application.Run(new MainForm()); }
  }
  sealed class MainForm : Form {
   readonly TopSolidConnector api = new TopSolidConnector();
@@ -18,7 +18,14 @@ namespace Genesis {
    Add(top,"Connexion",()=>api.Connect(progId.Text.Trim(),activate.Checked));
    Add(top,"Déconnexion",()=>{api.Disconnect();return "Déconnecté (TopSolid reste ouvert).";});
    Add(top,"Version",api.Version); Add(top,"Document actif",api.ActiveDocument); Add(top,"Documents",api.Documents);
-   Add(top,"Paramètres",()=>{using(var dialog=new ParameterForm(api,Write))dialog.ShowDialog(this);return "Exploration des paramètres terminée.";});
+   var probe=new Button {Text="Paramètres (diagnostic)",AutoSize=true};top.Controls.Add(probe);
+   probe.Click+=async(s,e)=>{
+    if(!api.Connected){Write("Connectez TopSolid d'abord.");return;}
+    top.Enabled=false;
+    try{await ParameterProbe.Start(progId.Text.Trim(),Write);}
+    catch(Exception ex){Write(ex.ToString());}
+    finally{if(!IsDisposed)top.Enabled=true;}
+   };
    Add(top,"Composants",api.ComponentInventory);
    Add(top,"Recalculer",()=>{if(MessageBox.Show(this,"Recalculer le document actif dans TopSolid ?","Recalcul",MessageBoxButtons.YesNo,MessageBoxIcon.Question)!=DialogResult.Yes)return "Annulé.";return api.RegenerateActive();});
    var update=new Button { Text="Rechercher les mises à jour", AutoSize=true }; top.Controls.Add(update);

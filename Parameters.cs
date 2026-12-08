@@ -52,6 +52,8 @@ namespace Genesis {
    r.Error=string.Join(" | ",errors);
    return r;
   }
+  public int Count => Convert.ToInt32(((dynamic)parameters).Count);
+  public object GetItem(int index) => ((dynamic)parameters).Item(index);
   public List<ParameterRow> ReadAll() {
    var rows=new List<ParameterRow>(); int n=Convert.ToInt32(((dynamic)parameters).Count);
    for(int i=1;i<=n;i++){object p=null;try {p=((dynamic)parameters).Item(i);rows.Add(Read(i,p));}
