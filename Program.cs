@@ -22,7 +22,7 @@ namespace Genesis {
    probe.Click+=async(s,e)=>{
     if(!api.Connected){Write("Connectez TopSolid d'abord.");return;}
     top.Enabled=false;
-    try{await ParameterProbe.Start(progId.Text.Trim(),Write);}
+    try{await ParameterProbe.Start(progId.Text.Trim(),activate.Checked,api.ActiveDocument(),Write);}
     catch(Exception ex){Write(ex.ToString());}
     finally{if(!IsDisposed)top.Enabled=true;}
    };

@@ -6,11 +6,11 @@ using System.Runtime.InteropServices;
 namespace Genesis {
  internal static class ParameterProbe {
   static string Quote(string s) => "\""+s+"\"";
-  internal static async Task Start(string progId,Action<string> log){
+  internal static async Task Start(string progId,bool allowActivation,string expectedDocument,Action<string> log){
    string dir=Path.Combine(Path.GetTempPath(),"GenesisProbe-"+Guid.NewGuid().ToString("N"));
    Directory.CreateDirectory(dir);string path=Path.Combine(dir,"probe.txt");
    log("Diagnostic isolé : 1 paramètre, maximum 30 secondes. Aucune modification.");
-   using(var process=Process.Start(new ProcessStartInfo(System.Windows.Forms.Application.ExecutablePath,"--parameter-probe "+Quote(progId)+" "+Quote(path)){UseShellExecute=false,CreateNoWindow=true})){
+   using(var process=Process.Start(new ProcessStartInfo(System.Windows.Forms.Application.ExecutablePath,"--parameter-probe "+Quote(progId)+" "+Quote(path)+" "+(allowActivation?"1":"0")+" "+Quote(expectedDocument)){UseShellExecute=false,CreateNoWindow=true})){
     int seen=0;var watch=Stopwatch.StartNew();
     try{
      while(true){
@@ -27,16 +27,19 @@ namespace Genesis {
    try{Directory.Delete(dir,true);}catch{}
   }
   internal static void Run(string[] args){
-   if(args.Length!=3)return;
+   if(args.Length!=5)return;
    string path=args[2];
    Action<string> log=s=>File.AppendAllText(path,s.Replace("\r"," ").Replace("\n"," ")+Environment.NewLine);
    try{
     using(var api=new TopSolidConnector()){
-     log("Connexion à l'instance existante (sans démarrage)...");
-     log(api.Connect(args[1],false));
+     log("Connexion COM (activation autorisée : "+(args[3]=="1")+")...");
+     log(api.Connect(args[1],args[3]=="1"));
+     string actual=api.ActiveDocument();log("Document actif : "+actual);
+     if(!string.Equals(actual,args[4],StringComparison.OrdinalIgnoreCase)){log("Document différent de celui attendu. Diagnostic annulé sans modification.");Environment.ExitCode=2;return;}
      log("Accès à la collection...");
      using(var session=api.OpenParameters()){
       log("Document : "+session.DocumentName);
+      if(!string.Equals(session.DocumentName,args[4],StringComparison.OrdinalIgnoreCase)){log("Document changé. Diagnostic annulé.");Environment.ExitCode=2;return;}
       log("Lecture Count...");int count=session.Count;log("Nombre : "+count);
       if(count==0)return;
       log("Lecture Item(1)...");object item=session.GetItem(1);

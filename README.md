@@ -16,3 +16,5 @@ V0.2.3 : résolution de Parameters directement sur IDispatch de IDocumentDesign 
 V0.2.4 : lecture indépendante via IParameter/IElement et inventaire des composants insérés (code, variante, document source). Modification des paramètres temporairement désactivée pour validation. Le pilotage des paramètres par occurrence n'est pas encore implémenté.
 
 V0.2.5 : diagnostic d'un seul paramètre dans un processus STA indépendant, journal progressif et arrêt du processus de diagnostic après 30 s. La lecture exhaustive est désactivée. Le diagnostic utilise uniquement une instance COM déjà enregistrée dans la ROT.
+
+V0.2.6 : le diagnostic isolé respecte l'autorisation d'activation COM choisie dans Genesis et vérifie le document actif avant toute lecture. L'activation peut ouvrir une nouvelle instance si le serveur COM le décide ; aucun document n'est modifié ni fermé.
