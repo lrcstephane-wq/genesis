@@ -14,7 +14,8 @@ namespace Genesis {
    [PreserveSig] int GetTypeInfoCount(out uint count);
    [PreserveSig] int GetTypeInfo(uint index,uint lcid,out ITypeInfo info);
   }
-  internal static object GetParameters(object doc) {
+  internal static object GetParameters(object doc) => Get(doc,"IDocumentDesign","Parameters");
+  internal static object Get(object doc,string interfaceName,string member) {
    var dispatch=(DispatchInfo)doc;
    ITypeInfo info; Marshal.ThrowExceptionForHR(dispatch.GetTypeInfo(0,0,out info));
    ITypeLib lib; int index; info.GetContainingTypeLib(out lib,out index);
@@ -22,20 +23,20 @@ namespace Genesis {
    for(int i=0;i<lib.GetTypeInfoCount();i++){
     string name, description, help; int context;
     lib.GetDocumentation(i,out name,out description,out context,out help);
-    if(!string.Equals(name,"IDocumentDesign",StringComparison.OrdinalIgnoreCase))continue;
+    if(!string.Equals(name,interfaceName,StringComparison.OrdinalIgnoreCase))continue;
     lib.GetTypeInfo(i,out design); IntPtr attr; design.GetTypeAttr(out attr);
     try {iid=((TYPEATTR)Marshal.PtrToStructure(attr,typeof(TYPEATTR))).guid;} finally {design.ReleaseTypeAttr(attr);}
     break;
    }
-   if(design==null)throw new InvalidOperationException("IDocumentDesign absent de la bibliothèque COM du document.");
+   if(design==null)throw new InvalidOperationException(interfaceName+" absent de la bibliothèque COM.");
    IntPtr unknown=Marshal.GetIUnknownForObject(doc), ptr=IntPtr.Zero;
    try {
     Marshal.ThrowExceptionForHR(Marshal.QueryInterface(unknown,ref iid,out ptr));
     int[] ids=new int[1];
     var names=(GetDispatchNames)Marshal.GetDelegateForFunctionPointer(Marshal.ReadIntPtr(Marshal.ReadIntPtr(ptr),5*IntPtr.Size),typeof(GetDispatchNames));
     Guid empty=Guid.Empty;
-    int lookup=names(ptr,ref empty,new[]{"Parameters"},1,0,ids);
-    if(lookup<0)throw new COMException("IDocumentDesign IDispatch.GetIDsOfNames(Parameters), IID="+iid,lookup);
+    int lookup=names(ptr,ref empty,new[]{member},1,0,ids);
+    if(lookup<0)throw new COMException(interfaceName+"."+member+" GetIDsOfNames, IID="+iid,lookup);
     // Invoke on the specific interface pointer rather than the default RCW dispatch.
     var table=Marshal.ReadIntPtr(ptr);
     var invoke=(InvokeDispatch)Marshal.GetDelegateForFunctionPointer(Marshal.ReadIntPtr(table,6*IntPtr.Size),typeof(InvokeDispatch));
@@ -44,9 +45,9 @@ namespace Genesis {
     try {
      for(int j=0;j<32;j++)Marshal.WriteByte(variant,j,0);
      int hr=invoke(ptr,ids[0],ref nil,0,2,ref args,variant,ref result,out argError);
-     if(hr<0)throw new COMException("IDocumentDesign.Parameters: "+result.bstrDescription,hr);
+     if(hr<0)throw new COMException(interfaceName+"."+member+": "+result.bstrDescription,hr);
      var value=Marshal.GetObjectForNativeVariant(variant);
-     if(value==null)throw new InvalidOperationException("Collection Parameters vide.");
+     if(value==null)throw new InvalidOperationException(interfaceName+"."+member+" : résultat null.");
      return value;
     }finally{VariantClear(variant);Marshal.FreeCoTaskMem(variant);}
    }finally{if(ptr!=IntPtr.Zero)Marshal.Release(ptr);Marshal.Release(unknown);}

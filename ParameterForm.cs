@@ -18,7 +18,7 @@ namespace Genesis {
    var bar=new FlowLayoutPanel{Dock=DockStyle.Top,AutoSize=true,Padding=new Padding(8)};
    var refresh=new Button{Text="Actualiser",AutoSize=true};refresh.Click+=(s,e)=>LoadRows();
    bar.Controls.Add(refresh);bar.Controls.Add(new Label{Text="Nouvelle valeur (mm ou sans unité) :",AutoSize=true,Padding=new Padding(0,7,0,0)});bar.Controls.Add(value);bar.Controls.Add(change);
-   var note=new Label{Dock=DockStyle.Bottom,Height=35,Text="Aucune sauvegarde automatique. Tester sur une copie. Les paramètres calculés et les autres unités ne sont pas modifiables ici.",Padding=new Padding(8)};
+   var note=new Label{Dock=DockStyle.Bottom,Height=35,Text="Diagnostic en lecture seule : modification désactivée jusqu'à validation des interfaces COM.",Padding=new Padding(8)};
    Controls.Add(grid);Controls.Add(bar);Controls.Add(note);
    grid.SelectionChanged+=(s,e)=>{var r=Selected();change.Enabled=r!=null&&r.CanEdit&&!string.IsNullOrWhiteSpace(r.Name);value.Text=r==null?"":r.Value.ToString("G17",CultureInfo.CurrentCulture);};
    change.Click+=(s,e)=>Apply();LoadRows();

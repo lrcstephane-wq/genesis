@@ -12,7 +12,7 @@ namespace Genesis {
   public bool Modifiable {get;set;}
   public int UnitType {get;set;}
   public string Error {get;set;}
-  public bool CanEdit => string.IsNullOrEmpty(Error) && Modifiable && (UnitType==0 || UnitType==2);
+  public bool CanEdit => false; // Read-only until COM parameter access is validated.
  }
  public sealed partial class TopSolidConnector {
   public ParameterSession OpenParameters() {
@@ -39,16 +39,17 @@ namespace Genesis {
   static void Release(object obj) { if(obj!=null && Marshal.IsComObject(obj))Marshal.ReleaseComObject(obj); }
   ParameterRow Read(int index, dynamic p) {
    var r=new ParameterRow{Index=index};
-   object elem=null;
+   var errors=new List<string>();
+   try {r.Name=Convert.ToString(ComDesign.Get(p,"IElement","NameOrIdentifier"));} catch(Exception ex){errors.Add("Nom: "+ex.Message+" [0x"+ex.HResult.ToString("X8")+"]");}
+   try {r.UnitType=Convert.ToInt32(ComDesign.Get(p,"IParameter","UnitType"));} catch(Exception ex){errors.Add("Type: "+ex.Message);}
+   try {r.Modifiable=Convert.ToBoolean(ComDesign.Get(p,"IParameter","Modifiable"));} catch(Exception ex){errors.Add("Modifiable: "+ex.Message);}
+   try {r.Nominal=Convert.ToDouble(ComDesign.Get(p,"IParameter","NominalValue"));} catch(Exception ex){errors.Add("Nominal: "+ex.Message);}
    try {
-    elem=p.Element; r.Name=Convert.ToString(((dynamic)elem).Name);
-    r.UnitType=Convert.ToInt32(p.UnitType); r.Modifiable=Convert.ToBoolean(p.Modifiable);
-    r.Nominal=Convert.ToDouble(p.NominalValue);
-    if(r.UnitType==2){r.Unit="mm";r.Value=Convert.ToDouble(p.GetConvertedValue("mm")); }
-    else if(r.UnitType==0){r.Unit="";r.Value=Convert.ToDouble(p.Value);}
-    else {r.Unit="unité programme (type "+r.UnitType+")";r.Value=Convert.ToDouble(p.Value);}
-   } catch(Exception ex){r.Error=ex.Message;}
-   finally {Release(elem);}
+    r.Value=Convert.ToDouble(ComDesign.Get(p,"IParameter","Value"));
+    r.Unit=r.UnitType==2?"mm":r.UnitType==0?"":"unité programme (type "+r.UnitType+")";
+    if(r.UnitType==2)r.Value*=1000;
+   }catch(Exception ex){r.Value=double.NaN;errors.Add("Valeur: "+ex.Message);}
+   r.Error=string.Join(" | ",errors);
    return r;
   }
   public List<ParameterRow> ReadAll() {
